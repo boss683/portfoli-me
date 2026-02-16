@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thing Alley · sign up alone</title>
+  <!-- Poppins + Font Awesome – alley signature -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    :root {
+      --nav-height: 70px;
+      --weather-offset: 40px;
+      /* push weather visuals down under the navbar */
+    }
+
+    /* fixed navbar */
+    header {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .logo a {
+      font-size: 20px;
+      font-weight: 800;
+      color: white;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .logo a span {
+      color: #ffd700
+    }
+
+    .nav-center {
+      display: flex;
+      gap: 18px
+    }
+
+    .nav-center a,
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      font-weight: 600
+    }
+
+    .nav-right .btn-login {
+      background: linear-gradient(45deg, #ffd700, #ff8c00);
+      color: #2c3e50;
+      padding: 8px 14px;
+      border-radius: 20px;
+      text-decoration: none;
+      font-weight: 700
+    }
+
+    /* hide mobile hamburger on this standalone page (user requested) */
+    .mobile-menu {
+      display: none !important;
+    }
+
+    /* improve navbar spacing and link visibility */
+    nav {
+      padding: 16px 24px;
+    }
+
+    .nav-links a {
+      padding: 10px 14px;
+      color: #fff;
+    }
+
+    .nav-links a:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    /* background requested by user */
+    body {
+      background: linear-gradient(135deg, #720909 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      position: relative;
+      color: #fff
+    }
+
+    /* container that holds the form should sit below the fixed header */
+    .alley-standalone {
+      max-width: 500px;
+      width: 100%;
+      background: rgba(18, 18, 28, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 180, 90, 0.4);
+      border-radius: 3rem;
+      padding: 2.6rem 2.2rem;
+      box-shadow: 0 35px 50px -10px #000000, inset 0 1px 3px rgba(255, 200, 120, 0.2);
+      transition: all .2s;
+      margin-top: calc(var(--nav-height) + 30px)
+    }
+
+    /* ----- header – thing alley pride ----- */
+    .alley-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 2rem;
+      position: relative;
+    }
+
+    .alley-header i {
+      font-size: 3rem;
+      color: #ffaa5a;
+      filter: drop-shadow(0 0 10px #ff9743);
+      margin-bottom: 0.2rem;
+    }
+
+    .alley-header h1 {
+      font-weight: 700;
+      font-size: 2.6rem;
+      background: linear-gradient(145deg, #ffdfb8, #ffa75e);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: 4px;
+      text-shadow: 0 0 12px #ff843b;
+    }
+
+    .badge-solo {
+      margin-top: 8px;
+      background: rgba(0, 0, 0, 0.45);
+      padding: 0.3rem 1.8rem;
+      border-radius: 60px;
+      border: 1px solid #ffb265;
+      color: #ffe2b3;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      backdrop-filter: blur(4px);
+    }
+
+    /* ----- sign up panel – pure thing ----- */
+    .signup-panel {
+      background: rgba(8, 8, 18, 0.6);
+      border-radius: 2.2rem;
+      padding: 2rem 1.8rem;
+      border: 1px solid rgba(255, 160, 80, 0.3);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 2.2rem;
+    }
+
+    .panel-header i {
+      font-size: 2.2rem;
+      color: #ffc891;
+    }
+
+    .panel-header h2 {
+      font-weight: 600;
+      font-size: 2rem;
+      color: #ffeaca;
+      letter-spacing: 2px;
+    }
+
+    /* ----- alley input fields (icon + input) ----- */
+    .thing-field {
+      margin-bottom: 2rem;
+      /* increase spacing between fields */
+    }
+
+    .thing-field label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: #ecdbbb;
+      margin-bottom: 0.4rem;
+      margin-left: 0.8rem;
+    }
+
+    .icon-input {
+      display: flex;
+      align-items: center;
+      background: #0c0c18;
+      border-radius: 60px;
+      border: 1.8px solid rgba(255, 170, 100, 0.3);
+      transition: all 0.15s ease;
+    }
+
+    .icon-input:focus-within {
+      border-color: #ffa55a;
+      box-shadow: 0 0 0 3px rgba(255, 150, 50, 0.25);
+      background: #10101e;
+    }
+
+    .icon-input i {
+      width: 54px;
+      text-align: center;
+      color: #ffb368;
+      font-size: 1.25rem;
+    }
+
+    .icon-input input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 0.95rem 0.95rem 0.95rem 0;
+      color: #fdf3e0;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .icon-input input::placeholder {
+      color: #b8a48a;
+      font-weight: 300;
+      opacity: 0.8;
+    }
+
+    /* ----- special checkbox – thing vow ----- */
+    .alley-vow {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 1.8rem 0 1.8rem;
+      color: #ffddb0;
+      font-size: 0.98rem;
+      background: rgba(255, 140, 60, 0.08);
+      padding: 0.5rem 1rem;
+      border-radius: 50px;
+    }
+
+    .alley-vow input {
+      width: 22px;
+      height: 22px;
+      accent-color: #ff8844;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .alley-vow label {
+      cursor: pointer;
+    }
+
+    /* ----- primary action – sign up button ----- */
+    .thing-btn {
+      width: 100%;
+      background: linear-gradient(165deg, #ff8c4a, #ff632c);
+      border: none;
+      padding: 1rem 0;
+      border-radius: 60px;
+      font-weight: 700;
+      font-size: 1.4rem;
+      color: #121212;
+      text-transform: uppercase;
+      letter-spacing: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      box-shadow: 0 9px 0 #9f3d1f, 0 15px 30px black;
+      transition: 0.06s;
+      cursor: pointer;
+      border: 1px solid #ffc285;
+    }
+
+    .thing-btn i {
+      color: #221008;
+      font-size: 1.3rem;
+    }
+
+    .thing-btn:hover {
+      background: linear-gradient(165deg, #ff9a5a, #ff733c);
+      transform: translateY(5px);
+      box-shadow: 0 4px 0 #9f3d1f, 0 20px 30px black;
+    }
+
+    .thing-btn:active {
+      transform: translateY(9px);
+      box-shadow: 0 0px 0 #9f3d1f, 0 22px 30px black;
+    }
+
+    /* ----- hint & alley footnote ----- */
+    .alley-note {
+      margin-top: 1.8rem;
+      text-align: center;
+      color: #d6bc9a;
+      font-size: 0.85rem;
+      border-top: 1px dashed rgba(255, 170, 80, 0.5);
+      padding-top: 1.4rem;
+    }
+
+    /* position weather controls on the right hand, under the navbar */
+    .weather-control {
+      position: fixed;
+      top: calc(var(--nav-height) + 16px);
+      right: 20px;
+      bottom: auto;
+      z-index: 900;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(8px);
+      border-radius: 12px;
+      padding: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .alley-note i {
+      color: #ffb05a;
+      margin-right: 6px;
+    }
+
+    .footnote-tag {
+      display: inline-block;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 0.2rem 1.2rem;
+      border-radius: 60px;
+      margin-top: 0.5rem;
+      font-size: 0.75rem;
+      border: 1px solid rgba(255, 200, 120, 0.4);
+    }
+
+    /* no sign in – no toggle – 100% sign up */
+    .solo-footer {
+      margin-top: 1.2rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Weather animation styles (copied from sign-in page) */
+    .cloud-container {
+      position: fixed;
+      top: var(--weather-offset);
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 50%;
+      box-shadow: 0 8px 32px rgba(31, 38, 135, 0.25);
+      backdrop-filter: blur(4px);
+    }
+
+    .cloud:nth-child(1) {
+      width: 300px;
+      height: 100px;
+      top: 10%;
+      left: -100px;
+      animation: floatCloud 25s linear infinite;
+    }
+
+    .cloud:nth-child(2) {
+      width: 200px;
+      height: 70px;
+      top: 30%;
+      right: -100px;
+      animation: floatCloud 20s linear infinite 5s;
+    }
+
+    .cloud:nth-child(3) {
+      width: 250px;
+      height: 80px;
+      bottom: 20%;
+      left: -100px;
+      animation: floatCloud 30s linear infinite 10s;
+    }
+
+    .cloud:nth-child(4) {
+      width: 180px;
+      height: 60px;
+      bottom: 40%;
+      right: -100px;
+      animation: floatCloud 22s linear infinite 15s;
+    }
+
+    @keyframes floatCloud {
+      0% {
+        transform: translateX(0) translateY(0);
+      }
+
+      25% {
+        transform: translateX(100px) translateY(-20px);
+      }
+
+      50% {
+        transform: translateX(200px) translateY(0);
+      }
+
+      75% {
+        transform: translateX(300px) translateY(20px);
+      }
+
+      100% {
+        transform: translateX(400px) translateY(0);
+      }
+    }
+
+    .rain-container,
+    .snow-container,
+    .fog-container,
+    .lightning {
+      position: fixed;
+      top: var(--weather-offset);
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .raindrop {
+      position: absolute;
+      width: 2px;
+      height: 20px;
+      background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.3));
+      animation: rainFall linear infinite;
+    }
+
+    @keyframes rainFall {
+      0% {
+        transform: translateY(-100px);
+        opacity: 0;
+      }
+
+      10% {
+        opacity: 1;
+      }
+
+      90% {
+        opacity: 1;
+      }
+
+      100% {
+        transform: translateY(100vh);
+        opacity: 0;
+      }
+    }
+
+    .sun-moon {
+      position: fixed;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffd700, #ff8c00);
+      box-shadow: 0 0 60px #ffd700, 0 0 100px #ff8c00;
+      top: 10%;
+      right: 10%;
+      z-index: -1;
+      animation: sunMovement 30s ease-in-out infinite alternate;
+    }
+
+    @keyframes sunMovement {
+      0% {
+        transform: translateX(0) translateY(0);
+      }
+
+      50% {
+        transform: translateX(-50px) translateY(50px);
+      }
+
+      100% {
+        transform: translateX(-100px) translateY(0);
+      }
+    }
+
+    .snowflake {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      opacity: 0.8;
+      animation: snowFall linear infinite;
+    }
+
+    @keyframes snowFall {
+      0% {
+        transform: translateY(-100px) rotate(0deg);
+        opacity: 0;
+      }
+
+      10% {
+        opacity: 0.8;
+      }
+
+      90% {
+        opacity: 0.8;
+      }
+
+      100% {
+        transform: translateY(100vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    .lightning {
+      opacity: 0;
+    }
+
+    .lightning-flash {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.9);
+      animation: lightningFlash 0.2s ease-out;
+    }
+
+    @keyframes lightningFlash {
+      0% {
+        opacity: 0
+      }
+
+      50% {
+        opacity: 1
+      }
+
+      100% {
+        opacity: 0
+      }
+    }
+
+    .fog {
+      position: absolute;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+      border-radius: 50%;
+      animation: fogFloat linear infinite;
+    }
+
+    @keyframes fogFloat {
+      0% {
+        transform: translateX(-100%) translateY(0);
+        opacity: 0
+      }
+
+      10% {
+        opacity: 0.5
+      }
+
+      90% {
+        opacity: 0.5
+      }
+
+      100% {
+        transform: translateX(100%) translateY(0);
+        opacity: 0
+      }
+    }
+
+    .weather-control h3 {
+      margin: 0 0 8px 0;
+      color: #fff;
+      font-size: 0.95rem;
+    }
+
+    .weather-buttons {
+      display: flex;
+      gap: 8px
+    }
+
+    .weather-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: none;
+      color: #fff;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer
+    }
+
+    .weather-btn.active {
+      background: linear-gradient(45deg, #ffd700, #ff8c00);
+      color: #2c3e50;
+      font-weight: 700
+    }
+  </style>
+</head>
+<script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyBsQPdac0cFznRLQtxelPKVadvx6n6CwWk",
+    authDomain: "my-prtfoalyou.firebaseapp.com",
+    databaseURL: "https://my-prtfoalyou-default-rtdb.firebaseio.com",
+    projectId: "my-prtfoalyou",
+    storageBucket: "my-prtfoalyou.firebasestorage.app",
+    messagingSenderId: "323951927626",
+    appId: "1:323951927626:web:c8c69f23b5d933bc0421b3"
+  };
+
+  // Initialize Firebase and expose to window for other modules
+  const app = initializeApp(firebaseConfig);
+  window.firebaseApp = app;
+  window.firebaseConfig = firebaseConfig;
+</script>
+<!-- Firebase helpers module: create user with email/password and save to RTDB -->
+<script type="module">
+  import { getAuth, createUserWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-auth.js";
+  import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-database.js";
+
+  const auth = getAuth(window.firebaseApp);
+  const db = getDatabase(window.firebaseApp);
+
+  window.createFirebaseUser = async function (displayName, email, password) {
+    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+    const user = userCredential.user;
+    if (displayName) await updateProfile(user, { displayName });
+    const userRef = ref(db, `users/${user.uid}`);
+    await set(userRef, { email: user.email, displayName: displayName || null, createdAt: Date.now() });
+    return user;
+  };
+</script>
+
+<body id="Page-singinup">
+  <!-- Weather Animations -->
+  <div class="cloud-container">
+    <div class="cloud"></div>
+    <div class="cloud"></div>
+    <div class="cloud"></div>
+    <div class="cloud"></div>
+  </div>
+
+  <div class="rain-container" id="rainContainer"></div>
+  <div class="snow-container" id="snowContainer"></div>
+  <div class="fog-container" id="fogContainer"></div>
+  <div class="lightning" id="lightning"></div>
+
+  <div class="sun-moon"></div>
+
+  <!-- Weather Control Panel -->
+  <div class="weather-control">
+    <h3>Weather Effects</h3>
+    <div class="weather-buttons">
+      <button class="weather-btn active" data-weather="rain"><i class="fas fa-cloud-rain"></i> Rain</button>
+      <button class="weather-btn" data-weather="snow"><i class="fas fa-snowflake"></i> Snow</button>
+      <button class="weather-btn" data-weather="fog"><i class="fas fa-smog"></i> Fog</button>
+      <button class="weather-btn" data-weather="storm"><i class="fas fa-bolt"></i> Storm</button>
+      <button class="weather-btn" data-weather="clear"><i class="fas fa-sun"></i> Clear</button>
+    </div>
+  </div>
+  <!-- Navigation (same as Login Page) -->
+  <header>
+    <nav>
+      <div class="logo">
+        <a href="./index.html"><span>HU</span>SSEIN</a>
+      </div>
+
+      <div class="nav-center">
+        <div class="nav-links">
+          <a href="./index.html#home">Home</a>
+          <a href="./index.html#aboutme">About</a>
+          <a href="./index.html#project">Projects</a>
+          <a href="./#services">Services</a>
+          <a href="./#skills">Skills</a>
+          <a href="./index.html#contact">Contact</a>
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <a href="./page-singin.html" class="btn-login">Login</a>
+      </div>
+
+      <div class="mobile-menu">
+        <i class="fas fa-bars"></i>
+      </div>
+    </nav>
+  </header>
+  <!-- 
+    ████████  THING ALLEY · SIGN UP STANDALONE  ████████
+    one page, one form – only sign up. no sign in fields, no flip.
+    pure HTML + CSS + sweet alley atmosphere.
+  -->
+  <div class="alley-standalone">
+
+    <!-- ----- ALLEY HEADER – only sign up ----- -->
+    <div class="alley-header">
+      <i class="fas fa-store-alt"></i>
+      <h1>THING ALLEY</h1>
+      <span class="badge-solo">
+        <i class="fas fa-pen-fancy"></i> sign up · become a thing
+      </span>
+    </div>
+
+    <!-- ----- SIGN UP PANEL – dedicated form ----- -->
+    <div class="signup-panel">
+
+      <div class="panel-header">
+        <i class="fas fa-user-astronaut"></i>
+        <h2>sign up</h2>
+      </div>
+
+      <!-- SIGN UP FORM – complete, no extra fluff -->
+      <form id="signupForm" onsubmit="event.preventDefault(); handleSignUp();">
+
+        <!-- thing name – full thing identity -->
+        <div class="thing-field">
+          <label><i class="fas fa-tag" style="margin-right: 6px;"></i> YOUR name</label>
+          <div class="icon-input">
+            <i class="fas fa-cat"></i>
+            <input type="text" id="su-name" placeholder="e.g. dusty gear, velvet moth" autocomplete="off" required>
+          </div>
+        </div>
+
+        <!-- thing email – alley mailbox -->
+        <div class="thing-field">
+          <label><i class="fas fa-envelope" style="margin-right: 6px;"></i> thing email</label>
+          <div class="icon-input">
+            <i class="fas fa-envelope-open-text"></i>
+            <input type="email" id="su-email" placeholder="thing@alley.world" autocomplete="off" required>
+          </div>
+        </div>
+
+        <!-- secret thing – password with eye toggle -->
+        <div class="thing-field">
+          <label><i class="fas fa-lock" style="margin-right: 6px;"></i> secret thing</label>
+          <div class="icon-input password-wrapper" style="position:relative;">
+            <i class="fas fa-lock-keyhole"></i>
+            <input type="password" id="su-password" placeholder="••••••••" autocomplete="off" required>
+            <i class="fas fa-eye toggle-eye" id="su-toggle-eye" title="Show password"
+              style="position:absolute; right:14px; cursor:pointer; color:#ffb56b;"></i>
+          </div>
+        </div>
+
+        <!-- vow checkbox – thing alley promise -->
+        <div class="alley-vow">
+          <input type="checkbox" id="su-vow" required>
+          <label for="su-vow">i vow to be a good thing, curious and kind</label>
+        </div>
+
+        <!-- MAIN ACTION – SIGN UP BUTTON (big) -->
+        <button type="submit" class="thing-btn" id="signupBtn">
+          <i class="fas fa-arrow-right-to-bracket"></i> sign up
+        </button>
+
+        <!-- status area for async signup feedback -->
+        <div id="signupStatus" role="status" aria-live="polite" style="margin-top:12px;color:#ffd; font-size:0.95rem;">
+        </div>
+
+        <!-- subtle footnote – sign up only vibe -->
+        <div class="alley-note">
+          <i class="fas fa-sparkles"></i> join the alley of lost treasures
+          <span class="footnote-tag"><i class="fas fa-dragon"></i> new things only</span>
+        </div>
+      </form>
+
+      <!-- extra solo-footer: just a quiet reminder that this is ONLY sign up -->
+      <div class="solo-footer">
+        <span style="color: #c8af91; font-size: 0.8rem;">
+          <i class="fas fa-circle-check"></i> sign up page — one form alone
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 
+    ██  SIMPLE JAVASCRIPT – SIGN UP HANDLER (simulation)  ██
+    no toggle, no sign in, just a pure sign up greeting.
+  -->
+  <script>
+    // ----- THING ALLEY WELCOME – only sign up simulation -----
+    async function handleSignUp() {
+      const name = document.getElementById('su-name').value.trim();
+      const email = document.getElementById('su-email').value.trim();
+      const password = document.getElementById('su-password').value;
+      const vowChecked = document.getElementById('su-vow').checked;
+
+      if (!name || !email || !password) {
+        alert('Please fill name, email and password.');
+        return;
+      }
+      if (!validateEmailSimple(email)) {
+        alert('Please enter a valid email.');
+        return;
+      }
+      if (password.length < 6) {
+        alert('Password must be at least 6 characters.');
+        return;
+      }
+      if (!vowChecked) {
+        alert('You must agree to the vow.');
+        return;
+      }
+
+      const statusEl = document.getElementById('signupStatus');
+      const btn = document.getElementById('signupBtn');
+      if (!window.createFirebaseUser) {
+        statusEl.textContent = 'Firebase helper not available. Are you serving the page over http(s)?';
+        return;
+      }
+      try {
+        btn.disabled = true; btn.style.opacity = '0.6';
+        statusEl.textContent = 'Creating account…';
+        // call module helper which uses Auth + RTDB
+        const user = await window.createFirebaseUser(name, email, password);
+        statusEl.style.color = '#8ef08e';
+        statusEl.textContent = `Account created: ${user.email}`;
+        // clear form
+        document.getElementById('su-name').value = '';
+        document.getElementById('su-email').value = '';
+        document.getElementById('su-password').value = '';
+        document.getElementById('su-vow').checked = false;
+      } catch (err) {
+        console.error('Signup error', err);
+        statusEl.style.color = '#ffd0d0';
+        // show firebase error code if available for debugging
+        const code = err && err.code ? ` (${err.code})` : '';
+        statusEl.textContent = `Signup error${code}: ${err.message || err}`;
+      } finally {
+        btn.disabled = false; btn.style.opacity = '1';
+      }
+    }
+
+    // tiny email check – enough for alley
+    function validateEmailSimple(email) {
+      return email.includes('@') && email.includes('.') && email.length > 5;
+    }
+
+    // onload whisper
+    window.onload = function () {
+      console.log('🏮 THING ALLEY · sign up alone — one form, one purpose');
+    };
+  </script>
+  <script>
+    // Signup password toggle
+    (function () {
+      const eye = document.getElementById('su-toggle-eye');
+      const pwd = document.getElementById('su-password');
+      if (!eye || !pwd) return;
+      eye.addEventListener('click', () => {
+        if (pwd.type === 'password') { pwd.type = 'text'; eye.classList.remove('fa-eye'); eye.classList.add('fa-eye-slash'); eye.title = 'Hide password'; }
+        else { pwd.type = 'password'; eye.classList.remove('fa-eye-slash'); eye.classList.add('fa-eye'); eye.title = 'Show password'; }
+      });
+      // ensure initial icon state
+      eye.classList.remove('fa-eye-slash'); eye.classList.add('fa-eye');
+    })();
+  </script>
+  <script>
+    // Weather Effects System (copied from Login Page)
+    class WeatherSystem {
+      constructor() {
+        this.currentWeather = 'rain';
+        this.containers = {
+          rain: document.getElementById('rainContainer'),
+          snow: document.getElementById('snowContainer'),
+          fog: document.getElementById('fogContainer'),
+          lightning: document.getElementById('lightning')
+        };
+        this.init();
+      }
+      init() { this.createRain(); this.createSnow(); this.createFog(); this.setupWeatherControls(); }
+      createRain() { const container = this.containers.rain; for (let i = 0; i < 100; i++) { const raindrop = document.createElement('div'); raindrop.classList.add('raindrop'); const left = Math.random() * 100; const duration = 1 + Math.random() * 2; const delay = Math.random() * 5; const size = 10 + Math.random() * 20; raindrop.style.left = `${left}%`; raindrop.style.animationDuration = `${duration}s`; raindrop.style.animationDelay = `${delay}s`; raindrop.style.height = `${size}px`; container.appendChild(raindrop); } }
+      createSnow() { const container = this.containers.snow; for (let i = 0; i < 50; i++) { const snowflake = document.createElement('div'); snowflake.classList.add('snowflake'); const left = Math.random() * 100; const duration = 3 + Math.random() * 5; const delay = Math.random() * 5; const size = 3 + Math.random() * 6; snowflake.style.left = `${left}%`; snowflake.style.animationDuration = `${duration}s`; snowflake.style.animationDelay = `${delay}s`; snowflake.style.width = `${size}px`; snowflake.style.height = `${size}px`; container.appendChild(snowflake); } }
+      createFog() { const container = this.containers.fog; for (let i = 0; i < 20; i++) { const fog = document.createElement('div'); fog.classList.add('fog'); const top = Math.random() * 100; const duration = 20 + Math.random() * 30; const delay = Math.random() * 20; const width = 100 + Math.random() * 200; const height = 20 + Math.random() * 40; const opacity = 0.1 + Math.random() * 0.2; fog.style.top = `${top}%`; fog.style.animationDuration = `${duration}s`; fog.style.animationDelay = `${delay}s`; fog.style.width = `${width}px`; fog.style.height = `${height}px`; fog.style.opacity = opacity; container.appendChild(fog); } }
+      createLightning() { const container = this.containers.lightning; const flash = document.createElement('div'); flash.classList.add('lightning-flash'); container.appendChild(flash); setTimeout(() => { if (flash.parentNode === container) container.removeChild(flash); }, 200); }
+      changeWeather(weatherType) { this.currentWeather = weatherType; Object.values(this.containers).forEach(c => { if (c) c.style.display = 'none'; }); switch (weatherType) { case 'rain': if (this.containers.rain) this.containers.rain.style.display = 'block'; break; case 'snow': if (this.containers.snow) this.containers.snow.style.display = 'block'; break; case 'fog': if (this.containers.fog) this.containers.fog.style.display = 'block'; break; case 'storm': if (this.containers.rain) this.containers.rain.style.display = 'block'; this.startLightningStorm(); break; case 'clear': break; } this.updateWeatherButtons(weatherType); }
+      startLightningStorm() { const createRandomLightning = () => { if (this.currentWeather === 'storm') { this.createLightning(); const nextLightning = 2000 + Math.random() * 8000; setTimeout(createRandomLightning, nextLightning); } }; createRandomLightning(); }
+      updateWeatherButtons(activeWeather) { document.querySelectorAll('.weather-btn').forEach(btn => { btn.classList.remove('active'); if (btn.dataset.weather === activeWeather) btn.classList.add('active'); }); }
+      setupWeatherControls() { document.querySelectorAll('.weather-btn').forEach(btn => { btn.addEventListener('click', () => { const weatherType = btn.dataset.weather; this.changeWeather(weatherType); }); }); }
+    }
+
+    // Initialize
+    const weatherSystem = new WeatherSystem();
+    // ensure initial weather is rain and only rain container is visible
+    weatherSystem.changeWeather('rain');
+
+    // Auto-hide weather controls after inactivity
+    let hideTimeout; function resetHideTimeout() { clearTimeout(hideTimeout); const ctrl = document.querySelector('.weather-control'); if (ctrl) ctrl.style.opacity = '1'; hideTimeout = setTimeout(() => { const c = document.querySelector('.weather-control'); if (c) c.style.opacity = '0.3'; }, 3000); }
+    document.addEventListener('mousemove', resetHideTimeout); document.addEventListener('DOMContentLoaded', resetHideTimeout);
+  </script>
+
+  <!-- 
+    no sign in fields, no eye toggle, no switch.
+    this is the dedicated sign up page. thing alley welcomes you.
+  -->
+</body>
+
+</html>

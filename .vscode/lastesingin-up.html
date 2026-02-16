@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU SSEIN · sign in with weather nav</title>
+  <!-- Font Awesome 6 (free) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Google Fonts: Poppins for modern look (matches the alley but neutral) -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      /* background exactly as described: weather effects + subtle overlay */
+      background: linear-gradient(145deg, #0b1a2e 0%, #1d2f44 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      /* weather texture / stormy fog effect via multiple layers */
+      background-image: 
+        radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        radial-gradient(circle at 80% 70%, rgba(200, 220, 240, 0.06) 2px, transparent 2px),
+        linear-gradient(115deg, #0e2233 0%, #162b3e 100%);
+      background-size: 60px 60px, 120px 120px, cover;
+      position: relative;
+    }
+
+    /* floating weather words (rain snow fog storm clear) – pure css, like in pic */
+    .weather-words {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .weather-words span {
+      position: absolute;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.1);
+      font-size: clamp(1.2rem, 6vw, 3.5rem);
+      white-space: nowrap;
+      text-transform: uppercase;
+      letter-spacing: 6px;
+      transform: rotate(-15deg);
+      user-select: none;
+      animation: floatWord 18s infinite alternate ease-in-out;
+    }
+
+    @keyframes floatWord {
+      0% { transform: rotate(-15deg) translateY(0) translateX(0); }
+      100% { transform: rotate(-8deg) translateY(-20px) translateX(10px); }
+    }
+
+    /* position each weather effect word */
+    .weather-words span:nth-child(1) { top: 10%; left: 5%; font-size: 4rem; opacity: 0.12; }
+    .weather-words span:nth-child(2) { bottom: 15%; right: 2%; font-size: 5rem; opacity: 0.09; transform: rotate(5deg); }
+    .weather-words span:nth-child(3) { top: 40%; right: 15%; font-size: 3.5rem; opacity: 0.1; transform: rotate(-25deg); }
+    .weather-words span:nth-child(4) { bottom: 30%; left: 20%; font-size: 4.8rem; opacity: 0.08; transform: rotate(20deg); }
+    .weather-words span:nth-child(5) { top: 70%; left: 60%; font-size: 4.2rem; opacity: 0.1; transform: rotate(-5deg); }
+
+    /* main content wrapper (above weather words) */
+    .content {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ---------- NAV BAR (exactly from picture) ---------- */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 4rem;
+      background: rgba(10, 20, 30, 0.5);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #b3d9ff, #9fc5ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: 2px;
+      text-shadow: 0 0 10px #5588ee55;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: #f0f4fa;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 1.1rem;
+      padding: 0.3rem 0;
+      border-bottom: 2px solid transparent;
+      transition: 0.2s;
+      letter-spacing: 0.5px;
+    }
+
+    .nav-links a:hover {
+      border-bottom-color: #7fb7ff;
+      color: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    .login-tab {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 0.5rem 1.8rem;
+      border-radius: 40px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-weight: 600;
+      color: white !important;
+      backdrop-filter: blur(4px);
+    }
+
+    .login-tab:hover {
+      background: #3f6ed877;
+      border-color: #a0c4ff;
+    }
+
+    /* ---------- sign in card (exactly inspired by pic, with full name & remember) ---------- */
+    .signin-container {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem 1.5rem;
+    }
+
+    .signin-card {
+      background: rgba(18, 30, 40, 0.7);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 2.8rem;
+      padding: 2.5rem 2.8rem;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 30px 50px rgba(0, 0, 0, 0.6), inset 0 1px 2px rgba(255,255,255,0.1);
+    }
+
+    /* welcome header */
+    .welcome-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .welcome-header h2 {
+      font-size: 2.2rem;
+      font-weight: 600;
+      color: #eaf0fc;
+      letter-spacing: 2px;
+      margin-bottom: 0.3rem;
+      text-shadow: 0 2px 5px black;
+    }
+
+    .welcome-header p {
+      color: #b6d0e8;
+      font-size: 1rem;
+      font-weight: 300;
+    }
+
+    /* form groups with full name, email, password */
+    .input-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #cbd8ed;
+      margin-bottom: 0.3rem;
+      margin-left: 0.5rem;
+    }
+
+    .input-wrapper {
+      display: flex;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 50px;
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      transition: 0.2s;
+    }
+
+    .input-wrapper:focus-within {
+      border-color: #6fa3ff;
+      box-shadow: 0 0 0 3px rgba(100, 160, 255, 0.3);
+      background: rgba(10, 20, 30, 0.6);
+    }
+
+    .input-wrapper i {
+      width: 54px;
+      text-align: center;
+      color: #9bbaff;
+      font-size: 1.2rem;
+    }
+
+    .input-wrapper input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 0.95rem 0.95rem 0.95rem 0;
+      color: white;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .input-wrapper input::placeholder {
+      color: rgba(200, 220, 250, 0.5);
+      font-weight: 300;
+    }
+
+    /* special password eye (icon secret) */
+    .password-toggle {
+      cursor: pointer;
+      padding: 0 1rem 0 0.5rem;
+      color: #9bbaff;
+      font-size: 1.3rem;
+      transition: 0.1s;
+    }
+
+    .password-toggle:hover {
+      color: white;
+      transform: scale(1.1);
+    }
+
+    /* remember me + forgot row */
+    .row-options {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 1.2rem 0 2rem;
+      color: #d0e0f5;
+      font-size: 0.95rem;
+    }
+
+    .remember {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .remember input {
+      width: 18px;
+      height: 18px;
+      accent-color: #4f8cff;
+    }
+
+    .forgot-link {
+      color: #bbd6ff;
+      text-decoration: none;
+      border-bottom: 1px dashed #6688dd;
+    }
+
+    .forgot-link:hover {
+      color: white;
+      border-bottom: 1px solid white;
+    }
+
+    /* sign in button */
+    .signin-btn {
+      width: 100%;
+      background: linear-gradient(145deg, #3f6ed8, #1f4db0);
+      border: none;
+      padding: 1rem 0;
+      border-radius: 60px;
+      font-weight: 700;
+      font-size: 1.3rem;
+      color: #f0f5ff;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      box-shadow: 0 8px 0 #0e2a55, 0 12px 20px black;
+      transition: 0.06s;
+      cursor: pointer;
+      border: 1px solid #8ab2ff;
+    }
+
+    .signin-btn i {
+      color: white;
+    }
+
+    .signin-btn:hover {
+      background: linear-gradient(145deg, #4f7ce8, #2f5dc0);
+      transform: translateY(4px);
+      box-shadow: 0 4px 0 #0e2a55, 0 15px 20px black;
+    }
+
+    .signin-btn:active {
+      transform: translateY(8px);
+      box-shadow: 0 0px 0 #0e2a55, 0 18px 20px black;
+    }
+
+    /* extra footnote: weather effects integrated in bg */
+    .card-footer {
+      text-align: center;
+      margin-top: 1.5rem;
+      color: #8fa8c5;
+      font-size: 0.8rem;
+    }
+
+    /* responsive */
+    @media (max-width: 750px) {
+      .navbar { padding: 1rem 2rem; }
+      .nav-links { gap: 1rem; }
+      .signin-card { padding: 2rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- weather effect words (rain, snow, fog, storm, clear) exactly like picture -->
+  <div class="weather-words">
+    <span>RAIN</span>
+    <span>SNOW</span>
+    <span>FOG</span>
+    <span>STORM</span>
+    <span>CLEAR</span>
+  </div>
+
+  <div class="content">
+    <!-- navigation bar (home about projects services skills contact login) -->
+    <nav class="navbar">
+      <div class="logo">HU SSEIN</div>
+      <div class="nav-links">
+        <a href="#">Home</a>
+        <a href="#">About</a>
+        <a href="#">Projects</a>
+        <a href="#">Services</a>
+        <a href="#">Skills</a>
+        <a href="#">Contact</a>
+        <a href="#" class="login-tab"><i class="fas fa-sign-in-alt" style="margin-right: 6px;"></i>Login</a>
+      </div>
+    </nav>
+
+    <!-- sign in card (full name, email, password with eye, remember, forgot) -->
+    <div class="signin-container">
+      <div class="signin-card">
+        <div class="welcome-header">
+          <h2>Welcome Back</h2>
+          <p>Please login to your account</p>
+        </div>
+
+        <!-- sign in form with FULL NAME field (as in picture) and email, password -->
+        <form id="signinForm" onsubmit="event.preventDefault(); handleSignIn()">
+          <!-- Full Name (as shown in pic) -->
+          <div class="input-group">
+            <label>Full Name</label>
+            <div class="input-wrapper">
+              <i class="fas fa-user"></i>
+              <input type="text" id="fullName" placeholder="Enter your full name" autocomplete="off">
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div class="input-group">
+            <label>Email</label>
+            <div class="input-wrapper">
+              <i class="fas fa-envelope"></i>
+              <input type="email" id="email" placeholder="Enter your valid email" autocomplete="off">
+            </div>
+          </div>
+
+          <!-- Password with eye toggle (icon secret) -->
+          <div class="input-group">
+            <label>Password</label>
+            <div class="input-wrapper">
+              <i class="fas fa-lock"></i>
+              <input type="password" id="password" placeholder="Enter your password" autocomplete="off">
+              <i class="fas fa-eye password-toggle" id="toggleIcon" onclick="togglePassword()"></i>
+            </div>
+          </div>
+
+          <!-- Remember me + Forgot password row -->
+          <div class="row-options">
+            <div class="remember">
+              <input type="checkbox" id="rememberMe">
+              <label for="rememberMe">Remember me</label>
+            </div>
+            <a href="#" class="forgot-link">Forgot password?</a>
+          </div>
+
+          <!-- Sign in button -->
+          <button type="submit" class="signin-btn">
+            <i class="fas fa-arrow-right-to-bracket"></i> Sign In
+          </button>
+        </form>
+
+        <div class="card-footer">
+          <i class="fas fa-cloud-moon"></i> weather effects · rain snow fog storm clear
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- simple JavaScript for password toggle (icon secret) -->
+  <script>
+    function togglePassword() {
+      const pwdInput = document.getElementById('password');
+      const icon = document.getElementById('toggleIcon');
+      if (pwdInput.type === 'password') {
+        pwdInput.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+      } else {
+        pwdInput.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+      }
+    }
+
+    // demo sign in handler (simulation)
+    function handleSignIn() {
+      const name = document.getElementById('fullName').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const pwd = document.getElementById('password').value;
+      const remember = document.getElementById('rememberMe').checked;
+
+      if (!name) {
+        alert('Please enter your full name.');
+        return;
+      }
+      if (!email) {
+        alert('Email is required.');
+        return;
+      }
+      if (!pwd) {
+        alert('Password cannot be empty.');
+        return;
+      }
+      if (pwd.length < 3) {
+        alert('Password too short (min 3 chars).');
+        return;
+      }
+
+      alert(`Welcome back, ${name}!\nYou have signed in successfully.\n(Simulation – no data sent)`);
+    }
+
+    // set default eye state
+    window.onload = function() {
+      const pwd = document.getElementById('password');
+      const icon = document.getElementById('toggleIcon');
+      if (pwd && icon) {
+        pwd.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+      }
+    };
+  </script>
+</body>
+</html>
